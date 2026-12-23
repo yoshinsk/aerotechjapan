@@ -817,6 +817,46 @@ final class CmsRepository
         return filter_var($url, FILTER_VALIDATE_URL) ? $url : '';
     }
 
+    /**
+     * 同じIPから直近10分間に3件まで保存します。成功なら0、上限なら再送までの秒数を返します。
+     * 同じIPの件数確認と保存を直列化し、別セッションからの同時送信でも上限を守ります。
+     */
+    public function saveInquiryWithRateLimit(array $data): int
+    {
+        // Webサーバーが渡したIPだけを使い、IPv6の省略表記を統一します。
+        $packed = inet_pton($data['ip_address']);
+        if ($packed === false) {
+            throw new RuntimeException('Invalid client address');
+        }
+        $data['ip_address'] = inet_ntop($packed);
+        $key = 'aerotech:contact:' . bin2hex($packed);
+        $lock = $this->pdo->prepare('SELECT GET_LOCK(?, 3)');
+        $lock->execute([$key]);
+        if ((int)$lock->fetchColumn() !== 1) {
+            throw new RuntimeException('Contact lock unavailable');
+        }
+
+        try {
+            // 新しい順で3件目が集計対象から外れる時刻を求めます。拒否した投稿で期限は延ばしません。
+            $stmt = $this->pdo->prepare(
+                'SELECT TIMESTAMPDIFF(SECOND, NOW(), created_at + INTERVAL 10 MINUTE)
+                 FROM inquiries
+                 WHERE ip_address = ? AND created_at > NOW() - INTERVAL 10 MINUTE
+                 ORDER BY created_at DESC LIMIT 1 OFFSET 2'
+            );
+            $stmt->execute([$data['ip_address']]);
+            $retryAfter = $stmt->fetchColumn();
+            if ($retryAfter !== false) {
+                return (int)$retryAfter;
+            }
+            $this->saveInquiry($data);
+            return 0;
+        } finally {
+            // メール配信はロックを解放してから行います。
+            $this->pdo->prepare('SELECT RELEASE_LOCK(?)')->execute([$key]);
+        }
+    }
+
     public function saveInquiry(array $data): int
     {
         $stmt = $this->pdo->prepare(

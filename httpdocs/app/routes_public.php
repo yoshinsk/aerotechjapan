@@ -235,8 +235,27 @@ if ($path === '/contact') {
         } elseif (!ContactAltcha::verify($_POST['altcha'] ?? null)) {
             $error = t('認証に失敗しました。もう一度認証してから送信してください。', 'Verification failed. Please verify again and resend your message.');
         }
+        $status = 422;
+        if ($error === null) {
+            try {
+                $retryAfter = $repo->saveInquiryWithRateLimit($inquiry);
+                if ($retryAfter > 0) {
+                    $status = 429;
+                    header('Retry-After: ' . $retryAfter);
+                    $error = sprintf(t(
+                        '同じIPアドレスから送信できるのは10分間に3件までです。%d秒後にもう一度送信してください。',
+                        'You can send up to 3 inquiries per IP address in 10 minutes. Please try again in %d seconds.'
+                    ), $retryAfter);
+                }
+            } catch (RuntimeException $e) {
+                // 保存できなかった場合は入力内容を残し、メールも送信しません。
+                error_log('Contact submission failed: ' . get_class($e) . ' ' . $e->getCode());
+                $status = 503;
+                $error = t('現在、お問い合わせを受け付けられません。しばらくしてからもう一度送信してください。', 'Unable to accept your inquiry. Please try again later.');
+            }
+        }
         if ($error !== null) {
-            http_response_code(422);
+            http_response_code($status);
             render('contact', [
                 'product' => $product,
                 'input' => $inquiry,
@@ -246,7 +265,6 @@ if ($path === '/contact') {
             return;
         }
 
-        $repo->saveInquiry($inquiry);
         (new Mailer())->sendInquiry($inquiry, $product);
         render('contact_done', ['title' => t('送信完了', 'Sent')]);
         return;
