@@ -46,6 +46,11 @@ $input = $input ?? [];
             <textarea class="form-control" name="message" rows="8" required><?= e($input['message'] ?? '') ?></textarea>
         </div>
         <div class="col-12">
+            <script type="module" src="<?= e(asset_url('altcha/altcha.i18n.min.js')) ?>"></script>
+            <altcha-widget challenge="<?= e(url('/contact/challenge')) ?>" language="<?= e(current_locale()) ?>" auto="onfocus"></altcha-widget>
+            <noscript><?= e(t('お問い合わせを送信するには、JavaScriptを有効にする必要があります。', 'Please enable JavaScript to send your inquiry.')) ?></noscript>
+        </div>
+        <div class="col-12">
             <button class="button" type="submit"><?= e(t('送信する', 'Send')) ?></button>
         </div>
     </form>

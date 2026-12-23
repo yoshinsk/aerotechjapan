@@ -188,6 +188,14 @@ if (preg_match('#^/news/([^/]+)$#', $path, $matches)) {
     return;
 }
 
+if ($path === '/contact/challenge') {
+    require_once APP_ROOT . '/ContactAltcha.php';
+    header('Content-Type: application/json; charset=UTF-8');
+    header('Cache-Control: private, no-store');
+    echo ContactAltcha::issue();
+    return;
+}
+
 if ($path === '/contact') {
     $product = null;
     $productId = (int)($_GET['product_id'] ?? $_POST['product_id'] ?? 0);
@@ -199,7 +207,7 @@ if ($path === '/contact') {
         verify_csrf();
         $honeypot = (string)($_POST[config_value('security.honeypot_field')] ?? '');
         $startedAt = (int)($_POST['form_started_at'] ?? 0);
-        if ($honeypot !== '' || (time() - $startedAt) < (int)config_value('security.minimum_form_seconds', 3)) {
+        if ($honeypot !== '') {
             render('contact_done', ['title' => t('送信完了', 'Sent')]);
             return;
         }
@@ -217,11 +225,22 @@ if ($path === '/contact') {
             'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? '',
         ];
 
+        // 認証が完了するまで履歴の保存とメール送信を行いません。
+        require_once APP_ROOT . '/ContactAltcha.php';
+        $error = null;
         if ($inquiry['name'] === '' || !filter_var($inquiry['email'], FILTER_VALIDATE_EMAIL) || $inquiry['message'] === '') {
+            $error = t('必須項目を確認してください。', 'Please check the required fields.');
+        } elseif ($startedAt <= 0 || time() - $startedAt < (int)config_value('security.minimum_form_seconds', 3)) {
+            $error = t('送信が早すぎます。数秒待ってからもう一度送信してください。', 'Please wait a few seconds and try again.');
+        } elseif (!ContactAltcha::verify($_POST['altcha'] ?? null)) {
+            $error = t('認証に失敗しました。もう一度認証してから送信してください。', 'Verification failed. Please verify again and resend your message.');
+        }
+        if ($error !== null) {
+            http_response_code(422);
             render('contact', [
                 'product' => $product,
                 'input' => $inquiry,
-                'error' => t('必須項目を確認してください。', 'Please check the required fields.'),
+                'error' => $error,
                 'title' => t('お問い合わせ', 'Contact'),
             ]);
             return;
