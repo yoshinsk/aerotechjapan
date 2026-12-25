@@ -3,7 +3,13 @@
  * httpdocs/app/views/layouts/site.php
  * 公開サイトの共通HTML、ヘッダー、ナビゲーション、フッターを描画します。
  */
-$pageTitle = ($title ?? config_value('app.name')) . ' | ' . config_value('app.name');
+require_once __DIR__ . '/../../Seo.php';
+$brand = config_value('app.name');
+$pageTitle = empty($title) || $title === $brand ? $brand : $title . ' | ' . $brand;
+// エラー、送信完了、サイト内検索結果には検索用の別URLを作りません。
+$indexable = !in_array($view, ['error', 'contact_done'], true)
+    && !($view === 'products' && ($params['keyword'] ?? '') !== '');
+$urls = Seo::urls($path === '/page/home' ? '/' : $path);
 ?>
 <!doctype html>
 <html lang="<?= e(current_locale()) ?>">
@@ -11,7 +17,15 @@ $pageTitle = ($title ?? config_value('app.name')) . ' | ' . config_value('app.na
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($pageTitle) ?></title>
-    <meta name="description" content="<?= e(t('エアロテックジャパン公式サイト。エアロパーツ、ボディキット、OEM製作、イベント情報を掲載しています。', 'Official website of AERO TECH JAPAN. Body kits, aero parts, OEM production, and news.')) ?>">
+    <?php if ($indexable): ?>
+    <meta name="description" content="<?= e(Seo::description($view, $params)) ?>">
+    <link rel="canonical" href="<?= e($urls[current_locale()]) ?>">
+    <?php foreach ($urls as $language => $href): ?>
+    <link rel="alternate" hreflang="<?= e($language) ?>" href="<?= e($href) ?>">
+    <?php endforeach; ?>
+    <?php else: ?>
+    <meta name="robots" content="noindex">
+    <?php endif; ?>
     <link rel="icon" href="<?= e(url('/favicon.ico')) ?>?v=20260709" sizes="any">
     <link rel="icon" type="image/png" sizes="32x32" href="<?= e(asset_url('img/favicon-32x32.png')) ?>?v=20260709">
     <link rel="icon" type="image/png" sizes="16x16" href="<?= e(asset_url('img/favicon-16x16.png')) ?>?v=20260709">

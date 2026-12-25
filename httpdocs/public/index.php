@@ -15,6 +15,11 @@ $repo = new CmsRepository(Database::pdo());
 $auth = new Auth(Database::pdo());
 
 try {
+    // ログイン画面、編集画面、下書きのプレビューを検索対象から外します。
+    if (str_starts_with($path, '/admin')) {
+        header('X-Robots-Tag: noindex, nofollow');
+    }
+
     if ($path === '/admin/login') {
         if (is_post()) {
             verify_csrf();

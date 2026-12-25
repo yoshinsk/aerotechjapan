@@ -14,6 +14,18 @@ final class CmsRepository
     {
     }
 
+    // サイトマップには公開URLに必要な項目だけを取得し、商品画像や本文の取得を省きます。
+    public function sitemapEntries(): array
+    {
+        return $this->pdo->query(
+            "SELECT 'products' AS section, slug FROM products WHERE status = 'published'
+             UNION ALL SELECT 'category', slug FROM categories WHERE is_active = 1
+             UNION ALL SELECT 'news', slug FROM news_posts WHERE is_active = 1
+             UNION ALL SELECT 'page', slug FROM pages WHERE is_active = 1
+             ORDER BY section, slug"
+        )->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function setting(string $key, string $default = ''): string
     {
         $stmt = $this->pdo->prepare('SELECT setting_value FROM settings WHERE setting_key = ?');

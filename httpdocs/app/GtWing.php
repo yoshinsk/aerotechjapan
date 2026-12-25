@@ -2,6 +2,8 @@
 /** httpdocs/app/GtWing.php — GT-WINGの初期データ、下書き、公開版を管理します。 */
 declare(strict_types=1);
 
+require_once __DIR__ . '/Seo.php';
+
 final class GtWing
 {
     // 状態ファイルと更新前の控えは公開ルートの外に置きます。
@@ -119,6 +121,23 @@ final class GtWing
         }
     }
 
+    // JavaScriptを使わない閲覧環境にも、公開車種の仕様と製品リンクを提供します。
+    private static function productLinks(array $vehicles): string
+    {
+        $escape = static fn(string $text): string => htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $html = '<noscript><ul>';
+        foreach ($vehicles as $car) {
+            $html .= '<li>' . $escape($car['model'] . ' ' . $car['series'] . ' ' . $car['spec']);
+            foreach (['url' => $car['name'], 'extraUrl' => $car['extraLabel'] ?: '別仕様'] as $key => $label) {
+                if (preg_match('~^https://(?:www\.)?aero-tech\.co\.jp/[^\s]+$~iD', $car[$key])) {
+                    $html .= ' <a href="' . $escape($car[$key]) . '">' . $escape($label) . '</a>';
+                }
+            }
+            $html .= '</li>';
+        }
+        return $html . '</ul></noscript>';
+    }
+
     // 下書きプレビューでも公開時と同じ表示条件を使い、非表示の項目はHTMLに埋め込みません。
     public static function page(bool $draft = false): void
     {
@@ -132,6 +151,17 @@ final class GtWing
             ));
         }
         $html = file_get_contents(dirname(__DIR__) . '/public/gt-wing/index.html');
+        // 公開版だけに正規URLを指定し、プレビューはHTTPとHTMLの両方で除外します。
+        if ($draft || defined('GT_LOCAL_DIR')) {
+            header('X-Robots-Tag: noindex, nofollow');
+            $seo = '<meta name="robots" content="noindex,nofollow">';
+        } else {
+            $seo = '<link rel="canonical" href="' . Seo::urls(Seo::WING)['ja'] . '">';
+        }
+        $html = strtr($html, [
+            '<!-- GT-WING:SEO -->' => $seo,
+            '<!-- GT-WING:PRODUCTS -->' => self::productLinks($data['vehicles']),
+        ]);
         $notice = $draft ? '下書きプレビュー' : '公開版';
         if (defined('GT_LOCAL_DIR')) {
             $notice = 'ローカル確認用　｜　' . $notice . '（本番には反映されません）';

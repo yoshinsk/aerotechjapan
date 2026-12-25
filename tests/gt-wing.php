@@ -49,6 +49,7 @@ try {
     $saved = GtWing::save($data, 0, false);
     check($saved['live'] === $initial['live'] && !str_contains(renderedWing(false), 'draft-only'), '下書き分離');
     $preview = renderedWing(true);
+    check(str_contains($preview, 'noindex,nofollow') && !str_contains($preview, 'rel="canonical"'), '下書きの検索除外');
     check(str_contains($preview, '<base href="/gt-wing/">') && str_contains($preview, '/admin/gt-wing/preview#gallery'), 'プレビュー内リンク');
     check(str_contains($preview, 'draft-only\u003C') && !str_contains($preview, 'hidden-'), 'プレビューの出力');
 
@@ -71,6 +72,7 @@ try {
     }
     GtWing::save($data, 1, true);
     $html = renderedWing(false);
+    check(str_contains($html, 'noindex,nofollow') && str_contains($html, '<noscript>'), 'ローカル表示の検索除外と製品リンク');
     check(str_contains($html, 'draft-only') && !str_contains($html, 'hidden-'), '公開後の表示');
     check(count(glob(GT_LOCAL_DIR . '/*.json')) === 3, '更新前の控え');
     echo "GT-WING OK\n";

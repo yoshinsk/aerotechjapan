@@ -14,6 +14,10 @@ AddType image/x-icon .ico
     RewriteCond %{HTTP:X-Forwarded-Proto} !https
     RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
 
+    # DirectoryIndex による内部処理は転送せず、ファイル名を指定したアクセスだけを統一します。
+    RewriteCond %{THE_REQUEST} \s/+gt-wing/index\.(html|php)[?\s] [NC]
+    RewriteRule ^gt-wing/index\.(html|php)$ /gt-wing/ [R=301,L]
+
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteRule ^ index.php [L]

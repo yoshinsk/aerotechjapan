@@ -6,6 +6,22 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/Seo.php';
+
+// 公開内容の変更を次の取得から反映します。
+if ($path === '/sitemap.xml') {
+    $xml = Seo::sitemap($repo->sitemapEntries());
+    header('Content-Type: application/xml; charset=UTF-8');
+    echo $xml;
+    return;
+}
+
+// 旧カテゴリへのリンクは、特集ページの正規URLに恒久転送します。
+if ($path === Seo::OLD_WING) {
+    header('Location: ' . url(Seo::WING), true, 301);
+    exit;
+}
+
 if (!function_exists('public_calendar_start_month')) {
     function public_calendar_start_month(): DateTimeImmutable
     {
@@ -74,7 +90,6 @@ if (isset($legacyPageMap[$path])) {
 }
 
 $legacyCategoryMap = [
-    '/category/gt-wing-3d-gt-wing-edition-s-wing' => '/gt-wing/',
     '/aero-parts/aero-parts-01.html' => '/category/rando',
     '/aero-parts/aero-parts-06.html' => '/category/rando-black-edition',
     '/aero-parts/aero-parts-08.html' => '/category/direct',
