@@ -74,6 +74,7 @@ if (isset($legacyPageMap[$path])) {
 }
 
 $legacyCategoryMap = [
+    '/category/gt-wing-3d-gt-wing-edition-s-wing' => '/gt-wing/',
     '/aero-parts/aero-parts-01.html' => '/category/rando',
     '/aero-parts/aero-parts-06.html' => '/category/rando-black-edition',
     '/aero-parts/aero-parts-08.html' => '/category/direct',

@@ -26,6 +26,7 @@ $pageTitle = ($title ?? 'CMS') . ' | AERO TECH CMS';
     <nav id="adminNav" class="admin-nav collapse">
         <a href="<?= e(url('/admin')) ?>">ダッシュボード</a>
         <a href="<?= e(url('/admin/products')) ?>">商品</a>
+        <a href="<?= e(url('/admin/gt-wing')) ?>">GT-WING</a>
         <a href="<?= e(url('/admin/categories')) ?>">カテゴリ</a>
         <a href="<?= e(url('/admin/price-lists')) ?>">価格表</a>
         <a href="<?= e(url('/admin/site-map')) ?>">車種別サイトマップ</a>

@@ -6,6 +6,11 @@
 
 declare(strict_types=1);
 
+if ($path === '/admin/gt-wing' || $path === '/admin/gt-wing/preview') {
+    require APP_ROOT . '/gt_wing_admin.php';
+    return;
+}
+
 $imageService = new ImageService();
 $fileService = new FileUploadService();
 $legacyImageArchivePath = static fn(): string => HTTPDOCS_ROOT . '/storage/exports/aerotech-legacy-images.zip';

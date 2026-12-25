@@ -1,0 +1,156 @@
+<!doctype html>
+<!-- httpdocs/public/gt-wing/index.html — 静的表示とCMSで共用する車種別製品案内 -->
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>GT-WING LINEUP | AERO TECH JAPAN</title>
+    <script>
+      if (location.protocol !== 'file:' && location.pathname.endsWith('/index.html'))
+        location.replace('./index.php' + location.search + location.hash);
+    </script>
+    <link rel="stylesheet" href="wing.css" />
+  </head>
+  <body>
+    <div class="notice">ローカルプレビュー　｜　製品詳細・お問い合わせは公式サイトで開きます</div>
+    <div class="head">
+      <header class="wrap">
+        <a class="brand" target="_blank" rel="noopener" href="https://www.aero-tech.co.jp/?lang=ja"
+          >AERO TECH JAPAN<small>CO., LTD.</small></a
+        >
+        <nav class="nav">
+          <a target="_blank" rel="noopener" href="https://www.aero-tech.co.jp/products?lang=ja">製品</a
+          ><a target="_blank" rel="noopener" href="https://www.aero-tech.co.jp/price-lists?lang=ja"
+            >価格表リスト</a
+          ><a target="_blank" rel="noopener" href="https://www.aero-tech.co.jp/site-map?lang=ja"
+            >車種別サイトマップ</a
+          ><a target="_blank" rel="noopener" href="https://www.aero-tech.co.jp/distributors?lang=ja"
+            >販売代理店</a
+          ><a target="_blank" rel="noopener" href="https://www.aero-tech.co.jp/contact?lang=ja"
+            >お問い合わせ</a
+          >
+        </nav>
+      </header>
+    </div>
+    <div class="category">
+      <div class="wrap">製品 ＞ <strong>GT-WING・3D GT-WING・Edition-S WING</strong></div>
+    </div>
+    <main class="wrap">
+      <div class="hero">
+        <div class="hero-copy">
+          <div class="kicker">PERFORMANCE AERO / VEHICLE LINEUP</div>
+          <h1>3D GT-WING<span>&amp; 3D Edition-S WING</span></h1>
+          <p>
+            車種ごとに選べるウイングと専用マウントを紹介します。仕様、価格、取付条件は各製品ページでご確認ください。
+          </p>
+          <div class="actions">
+            <a class="btn" href="#lineup">車種別ラインナップ ↓</a
+            ><a class="btn secondary" href="#gallery">装着例を見る ↓</a>
+          </div>
+        </div>
+        <div class="hero-photo">
+          <img alt="CIVIC TYPE-R FL5 1500mm GT-WING 装着例" id="heroImage" />
+          <div class="hero-caption" id="heroCaption">
+            DIRect / HONDA CIVIC TYPE-R FL5 · 1500mm 3D GT-WING 装着例
+          </div>
+        </div>
+      </div>
+      <section id="series">
+        <p class="eyebrow">PRODUCT CONCEPT</p>
+        <h2 class="title">ウイングの種類と取付方法</h2>
+        <p class="intro">
+          ウイング本体・ステー・専用マウントの組み合わせ。車種により選択可能な材質・幅・取付方法が異なります。
+        </p>
+        <div class="series" id="seriesCards"></div>
+      </section>
+      <section id="lineup">
+        <p class="eyebrow">APPLICATION LINEUP</p>
+        <h2 class="title">車種別ラインナップ</h2>
+        <p class="intro">
+          車種名や型式で検索し、メーカーとシリーズで絞り込めます。価格や取付条件は各製品ページでご確認ください。
+        </p>
+        <div class="controls">
+          <label
+            >車種・型式検索<input
+              id="search"
+              placeholder="GR86、FL5、エボ、ロードスター…"
+              autocomplete="off"
+          /></label>
+          <label
+            >メーカー<select id="maker">
+              <option value="">すべて</option>
+            </select></label
+          >
+          <label
+            >製品シリーズ<select id="seriesSelect">
+              <option value="">すべて</option>
+              <option value="3D">3D GT-WING</option>
+              <option value="Edition-S">3D Edition-S WING</option>
+            </select></label
+          >
+        </div>
+        <button type="button" id="reset">絞り込みを解除</button>
+        <p class="count" id="count" aria-live="polite"></p>
+        <div class="listwrap">
+          <table>
+            <thead>
+              <tr>
+                <th>No.</th>
+                <th>車種 / 型式</th>
+                <th>ラインナップ</th>
+                <th>掲載仕様例</th>
+                <th>製品詳細</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p class="note">※ 掲載仕様は各車種の現行製品ページを優先します。CT9A エボVIIは適合要確認。</p>
+      </section>
+      <section id="gallery">
+        <p class="eyebrow">INSTALLATION &amp; DETAILS</p>
+        <h2 class="title">GT-WING　車種別装着例</h2>
+        <p class="intro">写真を選ぶと車種別の製品ページが開きます。</p>
+        <div class="gallery wing-gallery" id="galleryCards"></div>
+        <p class="note" id="galleryNote"></p>
+      </section>
+      <section id="mount">
+        <p class="eyebrow">MOUNT OPTIONS</p>
+        <h2 class="title">取付ステーの選択</h2>
+        <p class="intro">
+          車種に応じて、以下の3種類などから選べます。FL5など、一部の車種には専用のステーを使用します。
+        </p>
+        <div class="mounts">
+          <div><strong>HI MOUNT</strong><span>45mm 後方オフセット</span></div>
+          <div><strong>HI MOUNT</strong><span>90mm 後方オフセット</span></div>
+          <div><strong>LOW MOUNT</strong><span>35mm 後方オフセット</span></div>
+        </div>
+        <div class="warning">
+          ご注文前に、車両型式・グレード・希望する本体幅／材質・ステー・専用マウントを確認してください。取付加工・干渉・車枠や保安基準に関する注意事項は車種別の製品ページをご確認ください。車検適合を一律に保証するものではありません。
+        </div>
+      </section>
+      <section>
+        <div class="contact">
+          <div>
+            <h3>適合・仕様・納期について</h3>
+            <p>車種・型式・年式・希望仕様をお知らせください。</p>
+          </div>
+          <a
+            class="btn"
+            href="https://www.aero-tech.co.jp/contact?lang=ja"
+            target="_blank"
+            rel="noopener"
+            >お問い合わせ →</a
+          >
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      AERO TECH JAPAN CO., LTD.　大阪府高槻市下田部町2丁目54番1号<br />GT-WING ラインナップ　© AERO TECH
+      JAPAN
+    </footer>
+    <script src="lineup.js"></script>
+    <script src="wing.js?v=20261225"></script>
+  </body>
+</html>

@@ -30,8 +30,9 @@ $pageTitle = ($title ?? config_value('app.name')) . ' | ' . config_value('app.na
             <span></span><span></span><span></span>
         </button>
         <nav id="siteNav" class="collapse navbar-collapse site-nav" data-nav>
-            <div class="navbar-nav ms-lg-auto">
+            <div class="navbar-nav ms-lg-auto flex-lg-wrap text-nowrap row-gap-lg-1 justify-content-lg-end">
                 <a class="nav-link" href="<?= e(url('/products')) ?>"><?= e(t('製品', 'Products')) ?></a>
+                <a class="nav-link" href="<?= e(url('/gt-wing/')) ?>">GT-WING</a>
                 <a class="nav-link" href="<?= e(url('/price-lists')) ?>"><?= e(t('価格表リスト', 'Price Lists')) ?></a>
                 <a class="nav-link" href="<?= e(url('/site-map')) ?>"><?= e(t('車種別サイトマップ', 'Site Map')) ?></a>
                 <a class="nav-link" href="<?= e(url('/distributors')) ?>"><?= e(t('販売代理店', 'Distributors')) ?></a>
